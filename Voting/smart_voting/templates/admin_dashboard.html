@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – Smart Voting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Reset everything */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Absolutely no scrolling allowed on the page */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden; 
+    }
+
+    body {
+      background: #111827; /* Dark static background */
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fixed size dashboard matching exactly one screen */
+    .dashboard {
+      width: 800px;
+      height: 500px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    /* Static Header */
+    .header {
+      background: #374151;
+      padding: 20px 30px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .badge {
+      background: #10b981;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Dashboard body split */
+    .content {
+      display: flex;
+      height: 100%;
+    }
+
+    /* Left panel: Add Party */
+    .panel-left {
+      width: 40%;
+      padding: 30px;
+      border-right: 1px solid #374151;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-left h2 {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      color: #9ca3af;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      background: #111827;
+      border: 1px solid #4b5563;
+      border-radius: 6px;
+      color: white;
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 12px;
+      background: #6366f1;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      margin-top: auto;
+      text-align: center;
+      padding: 12px;
+      background: #ef4444;
+      color: white;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Right panel: Static Grid of Parties */
+    .panel-right {
+      width: 60%;
+      padding: 30px;
+      background: #111827;
+      border-radius: 0 0 12px 0;
+    }
+
+    .panel-right h2 {
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+      color: #9ca3af;
+    }
+
+    /* Grid locked so it doesn't scroll */
+    .party-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      overflow: hidden; /* No scrolling */
+    }
+
+    .party-card {
+      background: #1f2937;
+      padding: 15px;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .party-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .party-votes {
+      background: #374151;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #10b981;
+    }
+
+    .empty {
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+
+    <!-- Top Header -->
+    <div class="header">
+      <h1>Admin Dashboard</h1>
+      <div class="badge">Live secure status</div>
+    </div>
+
+    <div class="content">
+      
+      <!-- Static Form Panel -->
+      <div class="panel-left">
+        <h2>Register Party</h2>
+        <form method="POST">
+          <input type="text" name="party" placeholder="Party name..." required autocomplete="off" />
+          <button type="submit">Add to Ballot</button>
+        </form>
+
+        <a href="{{ url_for('home') }}" class="logout-btn">Shutdown Panel</a>
+      </div>
+
+      <!-- Static Grid Panel -->
+      <div class="panel-right">
+        <h2>Active Vote Counts</h2>
+        
+        <div class="party-grid">
+          {% if parties %}
+            {% for party in parties %}
+            <div class="party-card">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <form action="{{ url_for('delete_party', party_name=party[0]) }}" method="POST" style="margin: 0; padding: 0; display: inline-flex;">
+                  <button type="submit" title="Remove {{ party[0] }}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; border-radius: 4px; padding: 2px 6px; cursor: pointer; font-size: 0.75rem; font-weight: bold; transition: 0.2s;">X</button>
+                </form>
+                <span class="party-name">{{ party[0] }}</span>
+              </div>
+              <span class="party-votes">{{ party[1] }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <div class="empty">No parties registered.</div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

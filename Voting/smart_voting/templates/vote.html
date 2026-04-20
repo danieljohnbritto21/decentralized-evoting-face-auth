@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cast Your Vote – Smart Voting System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Inter', sans-serif;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 24px;
+      padding: 32px 40px;
+      width: 480px;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.5);
+    }
+
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .title-group h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.5px; }
+    .title-group p { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 4px; }
+
+    .voter-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 12px 6px 6px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+    }
+
+    .voter-badge .avatar {
+      width: 24px; height: 24px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.5px; color: rgba(255,255,255,0.35); margin-bottom: 12px;
+    }
+
+    .parties-list {
+      display: flex; flex-direction: column; gap: 8px;
+      margin-bottom: 24px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .parties-list::-webkit-scrollbar { width: 4px; }
+    .parties-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    .party-label {
+      position: relative;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .party-label:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .party-radio { display: none; }
+
+    .party-name { font-size: 0.95rem; font-weight: 600; }
+
+    .check-circle {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .check-circle svg {
+      width: 10px; height: 10px;
+      stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+      fill: none; opacity: 0;
+    }
+
+    .party-radio:checked + .party-label {
+      background: rgba(124,58,237,0.15);
+      border-color: #a78bfa;
+    }
+
+    .party-radio:checked + .party-label .check-circle {
+      background: #7c3aed; border-color: #7c3aed;
+    }
+
+    .party-radio:checked + .party-label .check-circle svg { opacity: 1; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff;
+      font-size: 0.95rem; font-weight: 700;
+      border: none; border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(124,58,237,0.3);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.4; cursor: not-allowed;
+    }
+
+    .disclaimer {
+      text-align: center; font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="header">
+      <div class="title-group">
+        <h1>Cast Your Vote</h1>
+        <p>100% Secure &amp; Confidential</p>
+      </div>
+      <div class="voter-badge">
+        <div class="avatar">{{ session.get('voter_name', 'V')[0].upper() }}</div>
+        {{ session.get('voter_name', 'Voter') }}
+      </div>
+    </div>
+
+    <form method="POST" id="vote-form">
+      <div class="section-title">Select a Party</div>
+
+      <div class="parties-list">
+        {% for party in parties %}
+        <input type="radio" name="party" value="{{ party[0] }}" id="party-{{ loop.index }}" class="party-radio" required onchange="enableSubmit()">
+        <label for="party-{{ loop.index }}" class="party-label">
+          <span class="party-name">{{ party[0] }}</span>
+          <div class="check-circle">
+            <svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn-submit" id="submit-btn" disabled>Confirm Vote</button>
+      <div class="disclaimer">Your vote is encrypted and cannot be changed.</div>
+    </form>
+  </div>
+
+  <script>
+    function enableSubmit() {
+      document.getElementById('submit-btn').disabled = false;
+    }
+  </script>
+
+</body>
+</html>

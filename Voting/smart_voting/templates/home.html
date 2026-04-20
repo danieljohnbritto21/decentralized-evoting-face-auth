@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Voting System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and strict single-page constraints */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 100% Locked, Zero Slide/Scroll */
+        html,
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Particle background purely behind content */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Container that fits perfectly on one screen */
+        .dashboard-layout {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 1000px;
+            /* Wide format instead of tall format */
+            height: 520px;
+            /* Fixed height to block vertical stretch */
+            gap: 40px;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Left side: Hero & Buttons */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(to right, #fff, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            font-weight: 300;
+            margin-bottom: 40px;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        .auth-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 260px;
+        }
+
+        .btn-custom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            color: #fff;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-user {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            border-color: #3b82f6;
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            border-color: #f97316;
+        }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+            border-color: #8b5cf6;
+        }
+
+        /* Right side: Security Badges */
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 1px solid rgba(124, 58, 237, 0.4);
+        }
+
+        .feature-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .feature-card p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="particles-js" class="particles"></div>
+
+    <!-- True Single Page Locked Container -->
+    <div class="dashboard-layout">
+
+        <!-- Left Pane -->
+        <div class="hero">
+            <h1>Smart Voting System</h1>
+            <p>Revolutionizing democracy with cutting-edge technology for secure, transparent, and accessible elections
+                without compromise.</p>
+
+            <div class="auth-buttons">
+                <a href="/login" class="btn-custom btn-user">User Login</a>
+                <a href="/register" class="btn-custom btn-register">User Register</a>
+                <a href="/admin" class="btn-custom btn-admin">Admin Login</a>
+            </div>
+        </div>
+
+        <!-- Right Pane -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <div>
+                    <h3>Secure Voting</h3>
+                    <p>Military-grade encryption ensures your vote remains completely confidential.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📸</div>
+                <div>
+                    <h3>Face Recognition</h3>
+                    <p>Advanced biometric deep-learning prevents any fraudulent attempts.</p>
+                </div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✉️</div>
+                <div>
+                    <h3>OTP Verification</h3>
+                    <p>Two-factor authentication secures terminal access.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Background Engine -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Clean quiet particles that don't distract or force screen resizing
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 50, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffffff" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.2, "random": false },
+                "size": { "value": 2, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.1, "width": 1 },
+                "move": { "enable": true, "speed": 1 }
+            },
+            "interactivity": { "events": { "onhover": { "enable": false }, "onclick": { "enable": false } } },
+            "retina_detect": true
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OTP Verification – Smart Voting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Inter', sans-serif;
+      padding: 20px;
+    }
+
+    /* ── Animated background particles ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 115, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(120, 198, 121, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 48px 40px 40px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Icon ── */
+    .icon-wrap {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.45);
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 8px 24px rgba(102, 126, 234, 0.45); }
+      50%       { box-shadow: 0 8px 40px rgba(102, 126, 234, 0.75); }
+    }
+
+    .icon-wrap svg { width: 36px; height: 36px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    h1 {
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.88rem;
+      text-align: center;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    .subtitle span {
+      color: #a78bfa;
+      font-weight: 600;
+    }
+
+    /* ── Alert ── */
+    .alert {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px); }
+      75%      { transform: translateX(6px); }
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    /* ── OTP Boxes ── */
+    .otp-label {
+      color: rgba(255,255,255,0.7);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 28px;
+      margin-bottom: 16px;
+    }
+
+    .otp-boxes {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .otp-box {
+      width: 52px; height: 60px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 1.6rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s, box-shadow 0.2s;
+      caret-color: #a78bfa;
+    }
+
+    .otp-box:focus {
+      border-color: #a78bfa;
+      background: rgba(167, 139, 250, 0.12);
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.2);
+    }
+
+    .otp-box.filled {
+      border-color: #667eea;
+      background: rgba(102, 126, 234, 0.12);
+    }
+
+    /* ── Timer ── */
+    .timer-wrap {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.84rem;
+      color: rgba(255,255,255,0.45);
+    }
+
+    #timer {
+      font-weight: 700;
+      color: #a78bfa;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #timer.expired { color: #f87171; }
+
+    /* ── Resend ── */
+    #resend-btn {
+      background: none;
+      border: none;
+      color: #a78bfa;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-decoration: underline;
+      display: none;
+      margin-top: 4px;
+    }
+
+    #resend-btn:hover { color: #c4b5fd; }
+
+    /* ── Submit button ── */
+    .btn-verify {
+      width: 100%;
+      padding: 15px;
+      margin-top: 28px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-verify::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-verify:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5); }
+    .btn-verify:hover::after { opacity: 1; }
+    .btn-verify:active { transform: translateY(0); }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 24px;
+    }
+
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .divider span { color: rgba(255,255,255,0.3); font-size: 0.75rem; }
+
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+      font-size: 0.84rem;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover { color: rgba(255,255,255,0.75); }
+
+    /* hidden real input */
+    #otp-hidden { display: none; }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+
+    <!-- Icon -->
+    <div class="icon-wrap">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        <circle cx="12" cy="16" r="1" fill="#fff" stroke="none"/>
+      </svg>
+    </div>
+
+    <h1>Verify Your Identity</h1>
+    <p class="subtitle">
+      We've sent a 6-digit OTP to<br>
+      <span>{{ session.get('email', 'your registered email') }}</span>
+    </p>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        {% if category == 'danger' %}
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        {% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- OTP Form -->
+    <form method="POST" id="otp-form">
+      <input type="hidden" name="otp" id="otp-hidden" />
+
+      <p class="otp-label">Enter OTP</p>
+
+      <div class="otp-boxes">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b0" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b1" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b2" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b3" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b4" />
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" id="b5" />
+      </div>
+
+      <!-- Countdown timer -->
+      <div class="timer-wrap">
+        OTP expires in <span id="timer">02:00</span>
+        <br>
+        <button type="button" id="resend-btn" onclick="resendOTP()">Resend OTP</button>
+      </div>
+
+      <button type="submit" class="btn-verify" id="verify-btn">
+        Verify &amp; Continue →
+      </button>
+    </form>
+
+    <div class="divider"><span>or</span></div>
+    <a href="{{ url_for('login') }}" class="back-link">← Back to Login</a>
+  </div>
+
+  <script>
+    const boxes  = Array.from(document.querySelectorAll('.otp-box'));
+    const hidden = document.getElementById('otp-hidden');
+    const form   = document.getElementById('otp-form');
+
+    // Focus first box on load
+    boxes[0].focus();
+
+    boxes.forEach((box, i) => {
+      box.addEventListener('input', e => {
+        const val = e.target.value.replace(/\D/g, '');
+        box.value = val;
+        box.classList.toggle('filled', val !== '');
+        if (val && i < boxes.length - 1) boxes[i + 1].focus();
+        updateHidden();
+      });
+
+      box.addEventListener('keydown', e => {
+        if (e.key === 'Backspace' && !box.value && i > 0) {
+          boxes[i - 1].value = '';
+          boxes[i - 1].classList.remove('filled');
+          boxes[i - 1].focus();
+          updateHidden();
+        }
+        // Allow only digits
+        if (!/^\d$/.test(e.key) && !['Backspace','Tab','ArrowLeft','ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+        }
+      });
+
+      // Handle paste
+      box.addEventListener('paste', e => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData)
+                          .getData('text').replace(/\D/g,'').slice(0, 6);
+        pasted.split('').forEach((ch, idx) => {
+          if (boxes[idx]) {
+            boxes[idx].value = ch;
+            boxes[idx].classList.add('filled');
+          }
+        });
+        const next = Math.min(pasted.length, boxes.length - 1);
+        boxes[next].focus();
+        updateHidden();
+      });
+    });
+
+    function updateHidden() {
+      hidden.value = boxes.map(b => b.value).join('');
+    }
+
+    // Auto-submit when all 6 digits entered
+    form.addEventListener('submit', e => {
+      updateHidden();
+      if (hidden.value.length !== 6) {
+        e.preventDefault();
+        boxes[hidden.value.length]?.focus();
+      }
+    });
+
+    // ── Countdown timer (2 minutes) ──
+    let seconds = 120;
+    const timerEl  = document.getElementById('timer');
+    const resendBtn = document.getElementById('resend-btn');
+
+    const tick = setInterval(() => {
+      seconds--;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `${m}:${s}`;
+
+      if (seconds <= 0) {
+        clearInterval(tick);
+        timerEl.textContent = 'Expired';
+        timerEl.classList.add('expired');
+        resendBtn.style.display = 'inline';
+      }
+    }, 1000);
+
+    function resendOTP() {
+      window.location.href = "{{ url_for('login') }}";
+    }
+  </script>
+</body>
+
+</html>
